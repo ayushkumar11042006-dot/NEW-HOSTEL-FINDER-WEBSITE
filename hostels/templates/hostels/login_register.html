@@ -1,0 +1,105 @@
+{% extends 'hostels/base.html' %}
+{% load static %}
+
+{% block title %}Login or Sign Up | Hostel Finder{% endblock %}
+
+{% block content %}
+<div class="submission-container" style="max-width: 500px;">
+    <div class="submission-card" style="padding: 2rem;">
+        
+        <!-- Tab Headers -->
+        <div class="auth-tabs" style="display: flex; border-bottom: 2px solid var(--border-color); margin-bottom: 2rem;">
+            <button id="tab-login-btn" class="auth-tab-btn {% if active_tab == 'login' %}active{% endif %}" style="flex: 1; padding: 1rem; background: transparent; border: none; font-size: 1.1rem; font-weight: 600; font-family: var(--font-heading); color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Login</button>
+            <button id="tab-signup-btn" class="auth-tab-btn {% if active_tab == 'signup' %}active{% endif %}" style="flex: 1; padding: 1rem; background: transparent; border: none; font-size: 1.1rem; font-weight: 600; font-family: var(--font-heading); color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form-container" class="auth-form-panel" style="display: {% if active_tab == 'login' %}block{% else %}none{% endif %};">
+            <h3 style="margin-bottom: 1.5rem; text-align: center;">Welcome Back</h3>
+            <form action="{% url 'hostels:login' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="login">
+                <input type="hidden" name="next" value="{{ next }}">
+                
+                <div class="form-group">
+                    <label for="login_username">Username or Email *</label>
+                    <input type="text" name="username" id="login_username" class="form-control" placeholder="Enter username or email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login_password">Password *</label>
+                    <input type="password" name="password" id="login_password" class="form-control" placeholder="Enter password" required>
+                </div>
+                
+                <button type="submit" class="btn-sidebar-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+            </form>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div id="signup-form-container" class="auth-form-panel" style="display: {% if active_tab == 'signup' %}block{% else %}none{% endif %};">
+            <h3 style="margin-bottom: 1.5rem; text-align: center;">Create Owner Account</h3>
+            <form action="{% url 'hostels:login' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="signup">
+                <input type="hidden" name="next" value="{{ next }}">
+                
+                <div class="form-group">
+                    <label for="signup_username">Username *</label>
+                    <input type="text" name="username" id="signup_username" class="form-control" placeholder="Choose a username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup_email">Email Address *</label>
+                    <input type="email" name="email" id="signup_email" class="form-control" placeholder="owner@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup_password">Password *</label>
+                    <input type="password" name="password" id="signup_password" class="form-control" placeholder="Create password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup_confirm_password">Confirm Password *</label>
+                    <input type="password" name="confirm_password" id="signup_confirm_password" class="form-control" placeholder="Confirm password" required>
+                </div>
+                
+                <button type="submit" class="btn-sidebar-primary" style="width: 100%; margin-top: 1rem;">Sign Up</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- Tab Switching Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tabLoginBtn = document.querySelector('#tab-login-btn');
+        const tabSignupBtn = document.querySelector('#tab-signup-btn');
+        const loginForm = document.querySelector('#login-form-container');
+        const signupForm = document.querySelector('#signup-form-container');
+
+        if (tabLoginBtn && tabSignupBtn && loginForm && signupForm) {
+            tabLoginBtn.addEventListener('click', () => {
+                tabLoginBtn.classList.add('active');
+                tabSignupBtn.classList.remove('active');
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+            });
+
+            tabSignupBtn.addEventListener('click', () => {
+                tabSignupBtn.classList.add('active');
+                tabLoginBtn.classList.remove('active');
+                signupForm.style.display = 'block';
+                loginForm.style.display = 'none';
+            });
+        }
+    });
+</script>
+
+<style>
+    .auth-tab-btn.active {
+        color: var(--primary) !important;
+        border-bottom-color: var(--primary) !important;
+    }
+</style>
+{% endblock %}

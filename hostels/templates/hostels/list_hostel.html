@@ -1,0 +1,107 @@
+{% extends 'hostels/base.html' %}
+{% load static %}
+
+{% block title %}List Your Hostel | Hostel Finder{% endblock %}
+
+{% block content %}
+<div class="submission-container">
+    <div class="submission-card">
+        <h2>List Your Hostel</h2>
+        <p class="subtitle">Fill out the form below to list your property on Hostel Finder and reach thousands of students.</p>
+        
+        <form action="{% url 'hostels:list_hostel' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Hostel Name -->
+            <div class="form-group">
+                <label for="name">Hostel / PG Name *</label>
+                <input type="text" name="name" id="name" class="form-control" placeholder="e.g., Green Valley Hostel" required>
+            </div>
+            
+            <!-- Form Row for Location and College -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="location">Location / Address *</label>
+                    <input type="text" name="location" id="location" class="form-control" placeholder="e.g., Civil Lines, Prayagraj" required>
+                </div>
+                <div class="form-group">
+                    <label for="college">Nearest College Name *</label>
+                    <input type="text" name="college" id="college" class="form-control" placeholder="e.g., MNNIT Allahabad" required>
+                </div>
+            </div>
+            
+            <!-- Form Row for Type and Price -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gender_type">Hostel Type *</label>
+                    <select name="gender_type" id="gender_type" class="form-control" required>
+                        <option value="Boys">Boys Only</option>
+                        <option value="Girls">Girls Only</option>
+                        <option value="Co-ed">Co-ed (Any)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="price">Monthly Rent (in ₹) *</label>
+                    <input type="number" name="price" id="price" class="form-control" placeholder="e.g., 6500" min="0" required>
+                </div>
+            </div>
+            
+            <!-- Owner Contact and Main Image -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contact_phone">Contact Phone Number *</label>
+                    <input type="tel" name="contact_phone" id="contact_phone" class="form-control" placeholder="e.g., +91 99999 88888" required>
+                </div>
+                <div class="form-group">
+                    <label for="main_image">Main Hostel Cover Image *</label>
+                    <input type="file" name="main_image" id="main_image" class="form-control" accept="image/*" required>
+                </div>
+            </div>
+            
+            <!-- Additional Gallery Images -->
+            <div class="form-group">
+                <label for="gallery_images">Additional Gallery Images (Select 2 or more)</label>
+                <input type="file" name="gallery_images" id="gallery_images" class="form-control" accept="image/*" multiple>
+                <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 0.25rem;">
+                    Hold Ctrl (or Cmd) to select multiple files at once.
+                </small>
+            </div>
+
+            
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description">About Your Hostel (Description) *</label>
+                <textarea name="description" id="description" rows="4" class="form-control" placeholder="Describe your hostel, rooms, nearby facilities, and food quality..." required></textarea>
+            </div>
+            
+            <!-- Amenities Checklist -->
+            <div class="form-group">
+                <label>Available Amenities</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="wifi"> Wi-Fi
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="mess"> Mess / Food
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="laundry"> Laundry
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="water_24_7"> 24/7 Water
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="security"> CCTV / Security
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="power_backup"> Power Backup
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn-sidebar-primary" style="width: 100%; margin-top: 1rem;">Submit Listing</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

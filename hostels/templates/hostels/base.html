@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hostel Finder - Find the Perfect Hostel{% endblock %}</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'hostels/css/style.css' %}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="{% url 'hostels:home' %}" class="logo">
+                <i class="fa-solid fa-hotel" style="color: var(--primary);"></i> Hostel<span>Finder</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="{% url 'hostels:home' %}">Home</a></li>
+                <li><a href="{% url 'hostels:home' %}#about-section">About Us</a></li>
+                <li><a href="#contact-footer">Contact Us</a></li>
+            </ul>
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                <span class="user-greeting" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); margin-right: 0.5rem;">Hi, {{ user.username }}</span>
+                <a href="{% url 'hostels:logout' %}" style="font-weight: 500; font-size: 0.9rem; color: var(--text-muted); margin-right: 1rem; display: flex; align-items: center; gap: 0.25rem;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                {% endif %}
+                <a href="{% url 'hostels:list_hostel' %}" class="btn-primary">List Your Hostel</a>
+                <a href="{% if user.is_authenticated %}#{% else %}{% url 'hostels:login' %}{% endif %}" class="profile-icon" title="{% if user.is_authenticated %}Logged in as {{ user.username }}{% else %}Login / Register{% endif %}">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Messages / Notifications -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <span>{{ message }}</span>
+            <button class="alert-close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact-footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <div class="footer-logo">
+                    <i class="fa-solid fa-hotel" style="color: var(--primary);"></i> Hostel<span>Finder</span>
+                </div>
+                <p style="margin-bottom: 1.5rem; line-height: 1.6;">
+                    Making hostel search easy, reliable and stress-free for every student.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{% url 'hostels:home' %}">Home</a></li>
+                    <li><a href="{% url 'hostels:home' %}#about-section">About Us</a></li>
+                    <li><a href="#contact-footer">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <div class="footer-contact-item">
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>hostelfinder@gmail.com</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+91 98765 43210</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>India</span>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} Hostel Finder. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script src="{% static 'hostels/js/main.js' %}"></script>
+</body>
+</html>

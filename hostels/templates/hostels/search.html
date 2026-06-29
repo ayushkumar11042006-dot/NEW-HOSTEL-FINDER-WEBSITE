@@ -1,0 +1,165 @@
+{% extends 'hostels/base.html' %}
+{% load static %}
+
+{% block title %}Search Hostels | Hostel Finder{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<section class="filters-bar">
+    <div class="filters-container">
+        <form action="{% url 'hostels:search' %}" method="GET" class="filters-form">
+            <!-- Search Text -->
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by name or location..." class="filter-input">
+            
+            <!-- Select College -->
+            <select name="college" class="filter-input">
+                <option value="">Select College</option>
+                {% for college in colleges %}
+                <option value="{{ college }}" {% if college_filter == college %}selected{% endif %}>{{ college }}</option>
+                {% endfor %}
+            </select>
+            
+            <!-- Gender -->
+            <select name="gender" class="filter-input">
+                <option value="">Boys / Girls</option>
+                <option value="Boys" {% if gender_filter == 'Boys' %}selected{% endif %}>Boys</option>
+                <option value="Girls" {% if gender_filter == 'Girls' %}selected{% endif %}>Girls</option>
+                <option value="Co-ed" {% if gender_filter == 'Co-ed' %}selected{% endif %}>Co-ed</option>
+            </select>
+            
+            <!-- Min Price -->
+            <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min Price" class="filter-input" min="0">
+            
+            <!-- Max Price -->
+            <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max Price" class="filter-input" min="0">
+            
+            <!-- Sort By -->
+            <select name="sort_by" class="filter-input">
+                <option value="">Sort By</option>
+                <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="rating_desc" {% if sort_by == 'rating_desc' %}selected{% endif %}>Rating: High to Low</option>
+            </select>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="filter-submit">Apply Filters</button>
+        </form>
+    </div>
+</section>
+
+<!-- Search / Listing Content -->
+<section class="search-content">
+    
+    <!-- Top Recommended Hostel (Green Valley Hostel) -->
+    {% if recommended_hostel %}
+    <div class="recommended-section">
+        <h2 class="section-title"><i class="fa-solid fa-star" style="color: #F59E0B;"></i> Top Recommended Hostel</h2>
+        <div class="recommended-card">
+            <div class="rec-img-wrapper">
+                {% if recommended_hostel.main_image %}
+                <img src="{{ recommended_hostel.main_image.url }}" alt="{{ recommended_hostel.name }}">
+                {% else %}
+                <img src="{% static 'hostels/images/hero_bg.jpg' %}" alt="Recommended Hostel">
+                {% endif %}
+                <div class="badge-recommended">
+                    <i class="fa-solid fa-trophy"></i> Top Rated
+                </div>
+            </div>
+            <div class="rec-info-wrapper">
+                <div class="card-header-row">
+                    <div>
+                        <h3 class="hostel-title">{{ recommended_hostel.name }}</h3>
+                        <div class="hostel-location">
+                            <i class="fa-solid fa-location-dot"></i> {{ recommended_hostel.location }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rating-container">
+                    <span class="rating-badge">{{ recommended_hostel.rating|floatformat:1 }}</span>
+                    <span class="stars">
+                        <!-- Render filled/empty stars based on rating -->
+                        {% for i in "12345" %}
+                            {% if recommended_hostel.rating >= forloop.counter %}
+                                <i class="fa-solid fa-star"></i>
+                            {% else %}
+                                <i class="fa-regular fa-star-half-stroke"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                    <span class="review-count">({{ recommended_hostel.review_count }} Reviews)</span>
+                </div>
+                
+                <div class="amenities-row">
+                    {% if recommended_hostel.wifi %}<span class="amenity-tag"><i class="fa-solid fa-wifi"></i> Wi-Fi</span>{% endif %}
+                    {% if recommended_hostel.mess %}<span class="amenity-tag"><i class="fa-solid fa-utensils"></i> Mess</span>{% endif %}
+                    {% if recommended_hostel.laundry %}<span class="amenity-tag"><i class="fa-solid fa-shirt"></i> Laundry</span>{% endif %}
+                    {% if recommended_hostel.water_24_7 %}<span class="amenity-tag"><i class="fa-solid fa-droplet"></i> 24/7 Water</span>{% endif %}
+                </div>
+                
+                <div class="card-footer-row">
+                    <div class="price-box">
+                        <span>Starting from</span><br>
+                        <strong>₹{{ recommended_hostel.price|floatformat:0 }}</strong> / month
+                    </div>
+                    <div>
+                        <a href="{% url 'hostels:detail' recommended_hostel.id %}" class="btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- All Hostels Grid -->
+    <div class="all-hostels-section">
+        <h2 class="section-title"><i class="fa-solid fa-list" style="color: var(--primary);"></i> All Hostels</h2>
+        {% if hostels %}
+        <div class="hostels-grid">
+            {% for hostel in hostels %}
+            <div class="hostel-card">
+                <div class="card-img-wrapper">
+                    {% if hostel.main_image %}
+                    <img src="{{ hostel.main_image.url }}" alt="{{ hostel.name }}">
+                    {% else %}
+                    <img src="{% static 'hostels/images/hero_bg.jpg' %}" alt="Hostel card">
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h4 class="card-title">{{ hostel.name }}</h4>
+                        <div class="hostel-location" style="margin-bottom: 0.5rem; font-size: 0.8rem;">
+                            <i class="fa-solid fa-location-dot"></i> {{ hostel.location }}
+                        </div>
+                        <div class="rating-container" style="font-size: 0.8rem; margin-bottom: 0.5rem;">
+                            <span class="rating-badge" style="padding: 0.1rem 0.35rem;">{{ hostel.rating|floatformat:1 }}</span>
+                            <span class="stars">
+                                <i class="fa-solid fa-star"></i>
+                            </span>
+                            <span class="review-count">({{ hostel.review_count }})</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card-price">
+                            <strong>₹{{ hostel.price|floatformat:0 }}</strong> / month
+                        </div>
+                        <a href="{% url 'hostels:detail' hostel.id %}" class="btn-outline btn-block">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Load More Button -->
+        <div class="load-more-container">
+            <button id="btn-load-more" class="btn-load-more">Load More Hostels</button>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-muted); margin: 3rem 0; font-size: 1.1rem;">
+            No hostels found matching your criteria. Try adjusting your filters!
+        </p>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

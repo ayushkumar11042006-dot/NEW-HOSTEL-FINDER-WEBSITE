@@ -1,0 +1,28 @@
+# Django ignore rules
+*.pyc
+__pycache__/
+db.sqlite3
+/media/*
+!/media/hostel_images/
+/static_collected/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# IDEs and editors
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Local log files
+*.log
+test_output.log
