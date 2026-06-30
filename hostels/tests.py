@@ -266,4 +266,80 @@ class HostelFinderTests(TestCase):
         self.assertTrue(response.wsgi_request.user.is_authenticated)
         self.assertTrue(User.objects.filter(username='newowner').exists())
 
+    def test_dashboard_isolation(self):
+        # Create two owners
+        owner1 = User.objects.create_user(username='owner1', password='password123')
+        owner2 = User.objects.create_user(username='owner2', password='password123')
+        
+        # Submissions
+        sub1 = HostelSubmission.objects.create(
+            name="Owner1 Hostel", location="Civils", college="AU", gender_type="Girls", price=5000, contact_phone="1", owner=owner1
+        )
+        sub2 = HostelSubmission.objects.create(
+            name="Owner2 Hostel", location="Civils", college="AU", gender_type="Girls", price=5000, contact_phone="1", owner=owner2
+        )
+        
+        # Log in as owner1
+        self.client.login(username='owner1', password='password123')
+        response = self.client.get(reverse('hostels:my_listings'))
+        
+        # Verify sub1 is present, sub2 is absent
+        self.assertContains(response, "Owner1 Hostel")
+        self.assertNotContains(response, "Owner2 Hostel")
+
+    def test_edit_listing_isolation(self):
+        # Create two owners
+        owner1 = User.objects.create_user(username='owner1', password='password123')
+        owner2 = User.objects.create_user(username='owner2', password='password123')
+        
+        # Submission for owner2
+        sub2 = HostelSubmission.objects.create(
+            name="Owner2 Hostel", location="Civils", college="AU", gender_type="Girls", price=5000, contact_phone="1", owner=owner2
+        )
+        
+        # Log in as owner1 and try to edit owner2's listing
+        self.client.login(username='owner1', password='password123')
+        response = self.client.get(reverse('hostels:edit_listing', args=[sub2.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_edit_updates_live_hostel(self):
+        # Create owner1
+        owner1 = User.objects.create_user(username='owner1', password='password123')
+        
+        # Create approved submission for owner1
+        submission = HostelSubmission.objects.create(
+            name="Pre-approved Hostel", location="Civils", college="AU", gender_type="Girls", price=5000, contact_phone="1", owner=owner1, is_approved=True
+        )
+        submission.save() # Triggers save override -> creates active Hostel
+        
+        self.assertTrue(Hostel.objects.filter(name="Pre-approved Hostel").exists())
+        live_hostel = Hostel.objects.get(name="Pre-approved Hostel")
+        self.assertEqual(submission.hostel, live_hostel)
+        
+        # Log in as owner1 and post an edit
+        self.client.login(username='owner1', password='password123')
+        edit_url = reverse('hostels:edit_listing', args=[submission.id])
+        edit_data = {
+            'name': 'Updated Hostel Name',
+            'location': 'New Location',
+            'college': 'AU',
+            'gender_type': 'Girls',
+            'price': '6000',
+            'contact_phone': '1',
+            'description': 'Updated description here.',
+            'wifi': 'on'
+        }
+        response = self.client.post(edit_url, edit_data)
+        self.assertRedirects(response, reverse('hostels:my_listings'))
+        
+        # Refresh from database and verify the changes propagated to BOTH submission and live Hostel
+        submission.refresh_from_db()
+        self.assertEqual(submission.name, 'Updated Hostel Name')
+        
+        live_hostel.refresh_from_db()
+        self.assertEqual(live_hostel.name, 'Updated Hostel Name')
+        self.assertEqual(live_hostel.location, 'New Location')
+        self.assertTrue(live_hostel.wifi)
+
+
 

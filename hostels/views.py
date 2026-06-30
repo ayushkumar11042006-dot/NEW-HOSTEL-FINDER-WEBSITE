@@ -321,3 +321,62 @@ def logout_view(request):
     auth_logout(request)
     messages.success(request, "You have logged out successfully.")
     return redirect('hostels:home')
+
+@login_required
+def my_listings_view(request):
+    # Fetch all submissions by this owner
+    submissions = HostelSubmission.objects.filter(owner=request.user).order_by('-created_at')
+    return render(request, 'hostels/my_listings.html', {
+        'submissions': submissions
+    })
+
+@login_required
+def edit_listing_view(request, pk):
+    # Retrieve the submission belonging to this owner only
+    submission = get_object_or_404(HostelSubmission, pk=pk, owner=request.user)
+    
+    if request.method == 'POST':
+        # Retrieve form data
+        submission.name = request.POST.get('name')
+        submission.location = request.POST.get('location')
+        submission.college = request.POST.get('college')
+        submission.gender_type = request.POST.get('gender_type')
+        submission.price = request.POST.get('price')
+        submission.contact_phone = request.POST.get('contact_phone')
+        submission.description = request.POST.get('description')
+        
+        submission.wifi = request.POST.get('wifi') == 'on'
+        submission.mess = request.POST.get('mess') == 'on'
+        submission.laundry = request.POST.get('laundry') == 'on'
+        submission.water_24_7 = request.POST.get('water_24_7') == 'on'
+        submission.security = request.POST.get('security') == 'on'
+        submission.power_backup = request.POST.get('power_backup') == 'on'
+        
+        # Check if new cover image is uploaded
+        new_main_image = request.FILES.get('main_image')
+        if new_main_image:
+            submission.main_image = new_main_image
+            
+        submission.save() # This save() will auto-propagate to live Hostel if already approved!
+        
+        # Process any new gallery images uploaded on edit
+        new_gallery_images = request.FILES.getlist('gallery_images')
+        for g_img in new_gallery_images:
+            sub_img = HostelSubmissionImage.objects.create(
+                submission=submission,
+                image=g_img
+            )
+            # If already approved, also create the live HostelImage!
+            if submission.is_approved and submission.hostel:
+                HostelImage.objects.create(
+                    hostel=submission.hostel,
+                    image=sub_img.image
+                )
+                
+        messages.success(request, f"Listing '{submission.name}' has been updated successfully!")
+        return redirect('hostels:my_listings')
+
+    return render(request, 'hostels/edit_listing.html', {
+        'submission': submission,
+        'gender_choices': Hostel.GENDER_CHOICES,
+    })

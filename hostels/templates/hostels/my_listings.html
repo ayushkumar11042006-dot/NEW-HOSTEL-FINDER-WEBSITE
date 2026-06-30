@@ -1,0 +1,88 @@
+{% extends 'hostels/base.html' %}
+{% load static %}
+
+{% block title %}My Listings | Hostel Finder{% endblock %}
+
+{% block content %}
+<div class="search-container" style="max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-family: var(--font-heading); color: var(--text-main); margin-bottom: 0.25rem;">My Hostel Listings</h1>
+            <p style="color: var(--text-muted);">Manage and update the hostels you have submitted.</p>
+        </div>
+        <a href="{% url 'hostels:list_hostel' %}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-plus"></i> List Another Hostel
+        </a>
+    </div>
+
+    {% if submissions %}
+        <div class="hostel-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem;">
+            {% for sub in submissions %}
+                <div class="hostel-card" style="display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; transition: all 0.3s; height: 100%;">
+                    
+                    <!-- Cover Image & Status Badge -->
+                    <div style="position: relative; height: 200px; overflow: hidden; background: #e2e8f0;">
+                        {% if sub.main_image %}
+                            <img src="{{ sub.main_image.url }}" alt="{{ sub.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted);">
+                                <i class="fa-solid fa-image fa-3x"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Status Badge Overlay -->
+                        <div style="position: absolute; top: 1rem; right: 1rem; z-index: 10;">
+                            {% if sub.is_approved %}
+                                <span style="background: rgba(16, 185, 129, 0.95); color: #fff; padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">Live</span>
+                            {% else %}
+                                <span style="background: rgba(245, 158, 11, 0.95); color: #fff; padding: 0.4rem 0.8rem; border-radius: 30px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">Pending Approval</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Details Area -->
+                    <div style="padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--primary); font-weight: 700;">{{ sub.gender_type }}</span>
+                                <span style="font-weight: 700; color: var(--primary); font-size: 1.1rem;">₹{{ sub.price }}/mo</span>
+                            </div>
+                            <h3 style="font-family: var(--font-heading); color: var(--text-main); margin-bottom: 0.5rem; font-size: 1.2rem;">{{ sub.name }}</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.25rem;">
+                                <i class="fa-solid fa-location-dot"></i> {{ sub.location }}
+                            </p>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.25rem;">
+                                <i class="fa-solid fa-graduation-cap"></i> {{ sub.college }}
+                            </p>
+                        </div>
+
+                        <!-- Card Actions -->
+                        <div style="display: flex; gap: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+                            <a href="{% url 'hostels:edit_listing' sub.pk %}" class="btn-sidebar-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 0.6rem 0; font-size: 0.9rem;">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit Details
+                            </a>
+                            {% if sub.is_approved and sub.hostel %}
+                                <a href="{% url 'hostels:detail' sub.hostel.pk %}" class="btn-sidebar-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 0.6rem 0; font-size: 0.9rem; background: var(--text-main); border-color: var(--text-main);">
+                                    <i class="fa-solid fa-eye"></i> View Live
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="submission-card" style="text-align: center; padding: 4rem 2rem; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color);">
+            <div style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-hotel fa-4x" style="opacity: 0.3;"></i>
+            </div>
+            <h2 style="font-family: var(--font-heading); color: var(--text-main); margin-bottom: 0.5rem;">No Listings Found</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">You haven't listed any hostels yet. Get started now!</p>
+            <a href="{% url 'hostels:list_hostel' %}" class="btn-primary">
+                List Your Hostel
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

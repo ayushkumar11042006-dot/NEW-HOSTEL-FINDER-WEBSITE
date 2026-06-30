@@ -24,14 +24,30 @@
                 <li><a href="#contact-footer">Contact Us</a></li>
             </ul>
             <div class="nav-actions">
-                {% if user.is_authenticated %}
-                <span class="user-greeting" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); margin-right: 0.5rem;">Hi, {{ user.username }}</span>
-                <a href="{% url 'hostels:logout' %}" style="font-weight: 500; font-size: 0.9rem; color: var(--text-muted); margin-right: 1rem; display: flex; align-items: center; gap: 0.25rem;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                {% endif %}
                 <a href="{% url 'hostels:list_hostel' %}" class="btn-primary">List Your Hostel</a>
-                <a href="{% if user.is_authenticated %}#{% else %}{% url 'hostels:login' %}{% endif %}" class="profile-icon" title="{% if user.is_authenticated %}Logged in as {{ user.username }}{% else %}Login / Register{% endif %}">
-                    <i class="fa-solid fa-user"></i>
-                </a>
+                
+                <div class="profile-menu-container" style="position: relative; display: inline-block;">
+                    <button class="profile-icon" id="profileMenuBtn" title="{% if user.is_authenticated %}Logged in as {{ user.username }}{% else %}Login / Register{% endif %}" style="background: transparent; border: none; cursor: pointer; padding: 0; outline: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--text-main); font-size: 1.1rem; transition: background 0.2s;">
+                        <i class="fa-solid fa-user"></i>
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 0.75rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); z-index: 1000; min-width: 180px; overflow: hidden; text-align: left;">
+                        {% if user.is_authenticated %}
+                            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); font-weight: 600; color: var(--text-main); font-size: 0.85rem; background: rgba(0,0,0,0.02);">
+                                Hi, {{ user.username }}
+                            </div>
+                            <a href="{% url 'hostels:my_listings' %}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; color: var(--text-main); text-decoration: none; font-size: 0.9rem; transition: background 0.2s;" onmouseover="this.style.background='var(--border-color)'" onmouseout="this.style.background='transparent'">
+                                <i class="fa-solid fa-list" style="color: var(--primary); width: 16px;"></i> My Listings
+                            </a>
+                            <a href="{% url 'hostels:logout' %}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; border-top: 1px solid var(--border-color); transition: background 0.2s;" onmouseover="this.style.background='var(--border-color)'" onmouseout="this.style.background='transparent'">
+                                <i class="fa-solid fa-right-from-bracket" style="width: 16px;"></i> Logout
+                            </a>
+                        {% else %}
+                            <a href="{% url 'hostels:login' %}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; color: var(--text-main); text-decoration: none; font-size: 0.9rem; transition: background 0.2s;" onmouseover="this.style.background='var(--border-color)'" onmouseout="this.style.background='transparent'">
+                                <i class="fa-solid fa-right-to-bracket" style="color: var(--primary); width: 16px;"></i> Login / Register
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </div>
     </header>

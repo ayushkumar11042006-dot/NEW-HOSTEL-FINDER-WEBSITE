@@ -132,4 +132,19 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.parentElement.style.display = 'none';
         });
     });
+
+    // 6. Profile Icon Dropdown Menu
+    const profileMenuBtn = document.getElementById('profileMenuBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
+    if (profileMenuBtn && profileDropdown) {
+        profileMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isShown = profileDropdown.style.display === 'block';
+            profileDropdown.style.display = isShown ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', () => {
+            profileDropdown.style.display = 'none';
+        });
+    }
 });

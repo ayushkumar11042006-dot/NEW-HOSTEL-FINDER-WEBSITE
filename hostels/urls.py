@@ -13,4 +13,6 @@ urlpatterns = [
     path('list-hostel/', views.list_hostel, name='list_hostel'),
     path('login/', views.login_register_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
+    path('my-listings/', views.my_listings_view, name='my_listings'),
+    path('edit-listing/<int:pk>/', views.edit_listing_view, name='edit_listing'),
 ]

@@ -34,6 +34,7 @@ class Hostel(models.Model):
     
     # Image references (saved in static/media)
     main_image = models.ImageField(upload_to='hostel_images/', blank=True, null=True)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='hostels')
 
     def __str__(self):
         return self.name
@@ -112,9 +113,28 @@ class HostelSubmission(models.Model):
                 power_backup=self.power_backup,
                 main_image=self.main_image,
                 available_rooms=1,
-                is_recommended=False
+                is_recommended=False,
+                owner=self.owner
             )
             self.hostel = hostel
+        elif self.is_approved and self.hostel:
+            # Sync edits directly to the live listing
+            hostel = self.hostel
+            hostel.name = self.name
+            hostel.location = self.location
+            hostel.college = self.college
+            hostel.gender_type = self.gender_type
+            hostel.price = self.price
+            hostel.description = self.description
+            hostel.wifi = self.wifi
+            hostel.mess = self.mess
+            hostel.laundry = self.laundry
+            hostel.water_24_7 = self.water_24_7
+            hostel.security = self.security
+            hostel.power_backup = self.power_backup
+            hostel.main_image = self.main_image
+            hostel.owner = self.owner
+            hostel.save()
 
         super().save(*args, **kwargs)
 
