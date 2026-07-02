@@ -1,7 +1,7 @@
 # Django ignore rules
 *.pyc
 __pycache__/
-db.sqlite3
+
 /media/*
 !/media/hostel_images/
 /static_collected/
